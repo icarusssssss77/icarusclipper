@@ -220,7 +220,7 @@ def run(cfg: dict) -> None:
                 # latest broadcast, one window per run, walking from the end towards the start.
                 back = float(state.get(vod["id"] + ":back",
                                        vod["duration"] - b["minutes"] * 60 if vod["id"] in state else vod["duration"]))
-                start = max(0.0, back - b["minutes"] * 60)
+                start = max(0.0, back - b.get("backfill_minutes", b["minutes"]) * 60)   # shorter part: downloads in time
                 if back - start >= b["min_new_minutes"] * 60:
                     log.info("[%s] queue is empty - older part of VOD %s: clipping %.0f-%.0f min",
                              name, vod["id"], start / 60, back / 60)
