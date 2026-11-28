@@ -177,8 +177,11 @@ def auto_review(clip_id: str, cfg: dict, src: Path | None = None) -> dict:
         if any_topic:
             # non-GTA clip from a top streamer: only as a variety clip, only the viral kinds, higher score
             meta["tier"] = "backup"
+            # streamers whose variety Shorts already get views pass one point lower (their 7s were being thrown away)
+            proven = str(meta.get("channel", "")).lower() in [c.lower() for c in cfg["auto"].get("proven_channels", [])]
+            need = cfg["auto"].get("backup_min_score", 8) - (1 if proven else 0)
             if ok and not (str(verdict.get("kind")) in ("music_reaction", "culture", "reaction", "romance")
-                           and int(verdict.get("score", 0)) >= cfg["auto"].get("backup_min_score", 8)):
+                           and int(verdict.get("score", 0)) >= max(need, cfg["auto"]["min_score"])):
                 ok = False
                 verdict["reason"] = "not viral enough for a non-GTA clip: " + str(verdict.get("reason", ""))
         elif verdict.get("is_gta6") is False or (ok and _OTHER_GAME.search(str(verdict.get("new_title") or ""))):
