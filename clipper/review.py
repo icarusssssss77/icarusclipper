@@ -386,7 +386,10 @@ def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True
                      and (backups or due or m.get("tier") != "backup")]
             if not ready:
                 break
-            ready.sort(key=lambda m: _rank(m, cfg, due))
+            hist = [h for h in _history() if h.get("platform") == platform]
+            last = str(hist[-1].get("channel", "")).lower() if hist else ""
+            # not the same streamer twice in a row when another streamer's clip is ready
+            ready.sort(key=lambda m: (str(m.get("channel", "")).lower() == last, _rank(m, cfg, due)))
             m = ready[0]
             if _post_one(m, platform, m.get("variant", 1), cfg):   # counts its own failed tries
                 posted += 1
