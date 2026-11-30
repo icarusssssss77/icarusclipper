@@ -169,7 +169,7 @@ youtube = 8
 [storage]                     # auto-delete so the server disk never fills
 posted_hours = 24
 rejected_hours = 6
-unposted_hours = 24
+unposted_hours = 48           # must not be shorter than [auto] max_age_hours, or approved clips are deleted before they post
 vod_hours = 12
 
 [stats]                       # views report printed at the end of each run
