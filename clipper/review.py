@@ -334,12 +334,12 @@ def _post_one(meta: dict, platform: str, variant: int, cfg: dict) -> bool:
             notify.send(f"Upload failed ({platform})", f"{meta.get('title', meta['id'])}\n{err[:300]}",
                         tags=["warning"], priority=4)
         return False
-    meta["posts"][platform] = {"ok": True, "variant": variant, "hook_structure": hook["structure"],
+    meta["posts"][platform] = {"ok": True, "variant": variant, "hook_structure": hook.get("structure", "?"),
                                "result": result, "at": time.time()}
     HISTORY.parent.mkdir(parents=True, exist_ok=True)
     HISTORY.write_text(json.dumps(_history() + [{
         "id": meta["id"], "platform": platform, "date": quota_day(), "at": time.time(),
-        "hook_structure": hook["structure"], "channel": meta["channel"], "result": result,
+        "hook_structure": hook.get("structure", "?"), "channel": meta["channel"], "result": result,
         "title": meta.get("title", ""), "tier": meta.get("tier", "gameplay"), "kind": meta.get("kind", ""), "theme": bool(meta.get("theme")),
         "score": (meta.get("ai_review") or {}).get("score")}], indent=2))
     if all(meta["posts"].get(p, {}).get("ok") for p in cfg["upload"]["platforms"]):
@@ -369,6 +369,35 @@ def post_due(cfg: dict) -> None:
                 break
 
 
+def _recover_unrecorded(m: dict, platform: str, cfg: dict) -> bool:
+    """One-time repair. On 2026-12-04 two runs uploaded the same clip and then crashed before writing it
+    down (its hook had no "structure" field), so nothing knew it was already on the channel. The first
+    time that clip comes up again it is recorded as posted - once per upload listed in
+    [safety] unrecorded_uploads - instead of being uploaded a third time."""
+    todo = (cfg.get("safety", {}).get("unrecorded_uploads") or {}).get(platform) or []
+    marker = QUEUE / f"_recovered_{platform}.txt"
+    hooks_ = m.get("hooks") or [{}]
+    hook = hooks_[min(max(int(m.get("variant", 1)), 1), len(hooks_)) - 1]
+    if not todo or marker.exists() or "structure" in hook:
+        return False
+    for u in todo:
+        HISTORY.parent.mkdir(parents=True, exist_ok=True)
+        HISTORY.write_text(json.dumps(_history() + [{
+            "id": m["id"], "platform": platform, "date": u["date"], "at": float(u["at"]),
+            "hook_structure": "?", "channel": m["channel"], "result": u["url"],
+            "title": m.get("title", ""), "tier": m.get("tier", "gameplay"), "kind": m.get("kind", ""),
+            "theme": bool(m.get("theme")), "score": (m.get("ai_review") or {}).get("score")}], indent=2))
+    m["posts"][platform] = {"ok": True, "variant": m.get("variant", 1), "hook_structure": "?",
+                            "result": todo[0]["url"], "at": float(todo[-1]["at"])}
+    if all(m["posts"].get(p, {}).get("ok") for p in cfg["upload"]["platforms"]):
+        m["status"] = "posted"
+    save(m)
+    marker.write_text(m["id"])
+    log.warning("[%s] recorded as already posted (%s) - it was uploaded by runs that crashed before saving",
+                m["id"], ", ".join(u["url"] for u in todo))
+    return True
+
+
 def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True) -> dict:
     """Batch runs: post up to n best approved clips per platform now (daily caps and spacing apply).
     `done` = how many this run already posted per platform, so it can be called after every source."""
@@ -391,6 +420,8 @@ def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True
             # not the same streamer twice in a row when another streamer's clip is ready
             ready.sort(key=lambda m: (str(m.get("channel", "")).lower() == last, _rank(m, cfg, due)))
             m = ready[0]
+            if _recover_unrecorded(m, platform, cfg):
+                continue
             if _post_one(m, platform, m.get("variant", 1), cfg):   # counts its own failed tries
                 posted += 1
             else:

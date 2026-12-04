@@ -157,6 +157,12 @@ max_age_hours = 48            # approved clips older than this are not posted (l
 [safety]
 min_minutes_between_posts = 210  # at least 3.5 hours between Shorts: fewer, stronger posts (the last 15 Shorts
                               # got 58 views in total - flooding a channel YouTube is not showing makes it worse)
+[safety.unrecorded_uploads]   # one-time repair: uploads that went out on 2026-12-04 but were never written down (see review._recover_unrecorded)
+youtube = [
+  { url = "https://youtube.com/shorts/y6Ie7oGpbyw", at = 1796380610, date = "2026-12-04" },
+  { url = "https://youtube.com/shorts/EalOZ2nu9P8", at = 1796391084, date = "2026-12-04" },
+]
+
 [safety.daily_caps]
 youtube = 4                   # was 13; raise again once Shorts are getting shown
 tiktok = 10
