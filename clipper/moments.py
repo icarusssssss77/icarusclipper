@@ -216,7 +216,7 @@ def package(src: Path, cands: list[tuple[float, float]], cfg: dict, channel: str
                "write the hook about the streamer's reaction itself (what they say, how they say it) and set \"keep\": "
                "false when even that is weak.")
     themes = cfg["auto"].get("themes") or []
-    if themes:
+    if themes and cfg["auto"].get("themes_in_writer", False):
         system += ("\n\nPREFERRED THEMES for this channel: " + ", ".join(themes) + ".\n"
                    "If - and only if - the transcript clearly shows such a moment (flirting with or 'rizzing' someone, a "
                    "date, a love scene, a couple moment, a breakup, relationship advice, the streamer reacting to an "

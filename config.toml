@@ -151,6 +151,8 @@ themes = ["dating", "rizz and flirting", "romance and love scenes", "couples", "
           "attractive characters, bikinis and beach or club scenes (suggestive, never explicit)"]
                               # clips about these are looked for first, scored higher and posted first ([] = off).
                               # Explicit sexual content and nudity are still rejected (age-restriction kills reach).
+themes_in_writer = false      # the writer only reads the transcript and kept inventing "romantic"/"suggestive" hooks that were not in
+                              # the video (those clips get rejected); the reviewer, who sees the video, still favours real theme clips
 priority_channels = ["kaicenat", "caseoh_", "lacy", "jynxzi", "moistcr1tikal", "jerma985", "zackrawrr"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 

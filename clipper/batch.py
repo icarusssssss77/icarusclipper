@@ -241,6 +241,9 @@ def run(cfg: dict) -> None:
                     f = download_section(vod["url"], start, vod["duration"], WORK / f"{name}.mp4")
                     if f:
                         state[vod["id"]] = vod["duration"]
+                        # an ended broadcast's game is unknown and is almost never GTA 6 now: write its
+                        # titles without "in GTA 6" (the reviewer was re-reviewing every one of these)
+                        topics.setdefault(name, "any")
                         sources.append((name, f, f"https://twitch.tv/{name}"))
                         seen.add(name)
                         continue
