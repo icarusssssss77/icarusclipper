@@ -6,32 +6,33 @@
 # Priority order: biggest streamers first. Each run clips the first [batch] max_channels that are live.
 # Twitch names, or links for YouTube/Kick ("youtube.com/@name/live", "kick.com/name").
 channels = [
-  # first: streamers with an open GTA 6 clipping campaign (they want their streams clipped) - checked Nov 25
-  "kaicenat",                 # $10k clip pool (Clipped & Shipped)
-  "clix",                     # clip pool (Reach)
-  "asianjeff",                # GTA 6 playthrough campaign
+  # first: the streamers whose Shorts get the views on this channel (reordered Dec 5 from the view counts)
+  "kaicenat",                 # also has a $10k clip pool (Clipped & Shipped)
+  "caseoh_",
+  "jynxzi",
   "lacy",                     # own clipping program (Discord)
+  "moistcr1tikal",
+  "jerma985",
+  "zackrawrr",
+  "agent00",
   # then the biggest names
   "youtube.com/@IShowSpeed/live", "ishowspeed",
   "xqc",
-  "caseoh_",
   "theburntpeanut",
   "kick.com/adinross",
-  "jynxzi",
+  # campaign streamers whose Shorts underperform here: still recorded, but no longer first in line
+  "clix",                     # clip pool (Reach)
+  "asianjeff",                # GTA 6 playthrough campaign
   "dukedennis",
-  "agent00",
   "plaqueboymax",
   "ddg",
   "thesketchreal",
   "rdcgaming",
-  "zackrawrr",
   "summit1g",
   "fanum",
   "stableronaldo",
   "jasontheween",
   "yourragegaming",
-  "moistcr1tikal",
-  "jerma985",
   "brucedropemoff",
   "maximilian_dood",
   "tfue",
@@ -130,7 +131,7 @@ live_record_minutes = 15      # live channels are recorded this long each run (s
 only_gta = true               # only record channels whose game/title says GTA
 posts_per_run = 1             # per platform per run: 13 hourly runs x 1 = 13 Shorts/day
 skip_hours_after_dud = 3      # a channel whose clips were all junk (AI score 3 or less) is skipped this long
-any_game_channels = ["kaicenat", "ishowspeed", "lacy", "clix", "asianjeff", "yourragegaming", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi"]   # recorded even when not on GTA: only viral non-GTA moments
+any_game_channels = ["kaicenat", "ishowspeed", "lacy", "clix", "asianjeff", "yourragegaming", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi", "zackrawrr", "agent00"]   # recorded even when not on GTA: only viral non-GTA moments
                               # (music reactions, culture, big reactions) are kept, as variety clips
 
 backfill_channels = ["caseoh_", "lacy", "jynxzi"]   # when nothing is waiting to post and they are offline:
