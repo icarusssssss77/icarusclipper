@@ -13,7 +13,7 @@ from .signals import HOP, robust_z, smooth
 
 log = logging.getLogger(__name__)
 
-PRE, POST = 45.0, 25.0   # candidate window around a peak handed to the LLM
+PRE, POST = 45.0, 40.0   # candidate window around a peak handed to the LLM (40 s after it: the payoff often comes late)
 
 
 def timeline(sig: dict, cfg: dict) -> np.ndarray:
@@ -214,7 +214,11 @@ def package(src: Path, cands: list[tuple[float, float]], cfg: dict, channel: str
                "transcript lines you were given; quote or closely paraphrase what the streamer reacts to; never name a "
                "specific thing, person or event unless it is said out loud; if you cannot tell what happens on screen, "
                "write the hook about the streamer's reaction itself (what they say, how they say it) and set \"keep\": "
-               "false when even that is weak.")
+               "false when even that is weak."
+               "\n\nEND AFTER THE PAYOFF. Many clips are thrown away because they stop right before the result (the bet "
+               "is placed but the outcome is not shown, the story is set up but not finished). The end time must be "
+               "after the result AND the streamer's reaction to it. If the payoff is not inside the window you were "
+               "given, set \"keep\": false for that candidate instead of cutting a clip with no ending.")
     themes = cfg["auto"].get("themes") or []
     if themes and cfg["auto"].get("themes_in_writer", False):
         system += ("\n\nPREFERRED THEMES for this channel: " + ", ".join(themes) + ".\n"
