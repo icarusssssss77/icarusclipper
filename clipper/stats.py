@@ -133,15 +133,15 @@ def refresh(seed: list[str] | None = None) -> None:
     review.HISTORY.write_text(json.dumps(hist, indent=2))
 
 
-def channel_buckets(min_clips: int = 3, min_age_h: float = 6, max_age_d: float = 5) -> dict[str, int]:
-    """Streamer -> 2 (clearly above the channel's typical Short), 1 (typical / not enough data), 0 (clearly below).
+def channel_buckets(min_clips: int = 3, min_age_h: float = 6, max_age_d: float = 5, key: str = "channel") -> dict[str, int]:
+    """Streamer (or, with key="kind", kind of clip) -> 2 (clearly above the channel's typical Short), 1 (typical / not enough data), 0 (clearly below).
     Only Shorts whose views were read at least min_age_h after posting count."""
     by: dict[str, list[int]] = {}
     for h in review._history():
         # recent posts only: the first GTA-6-tagged Shorts (near zero views) should not hold a streamer back for good
         if (h.get("views") is not None and h.get("views_at", 0) - h.get("at", 0) >= min_age_h * 3600
                 and time.time() - h.get("at", 0) < max_age_d * 86400):
-            by.setdefault(str(h.get("channel", "")).lower(), []).append(int(h["views"]))
+            by.setdefault(str(h.get(key, "")).lower(), []).append(int(h["views"]))
     allv = [v for vs in by.values() for v in vs]
     if len(allv) < 8:
         return {}

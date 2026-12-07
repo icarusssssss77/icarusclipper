@@ -167,6 +167,9 @@ def run(cfg: dict) -> None:
         from . import stats
         stats.refresh(cfg.get("stats", {}).get("extra_videos", []))
         review.PERFORMANCE = stats.channel_buckets()
+        review.KIND_PERFORMANCE = {k: v for k, v in stats.channel_buckets(key="kind").items() if k}
+        if review.KIND_PERFORMANCE:
+            log.info("views so far by kind of clip: %s", review.KIND_PERFORMANCE)
         if review.PERFORMANCE:
             log.info("views so far (2 = above typical, 0 = below): %s", review.PERFORMANCE)
     except Exception as e:

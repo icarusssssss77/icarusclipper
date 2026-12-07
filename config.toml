@@ -118,6 +118,7 @@ bg_color = "#FFFFFF"
 text_color = "#000000"
 
 [upload]
+subscribe_line = "🔔 Subscribe for the best streamer moments every day"   # added to every description ("" = off)
 platforms = ["youtube"]       # any of: youtube, tiktok, instagram
 youtube_privacy = "public"
 
@@ -131,7 +132,7 @@ live_record_minutes = 15      # live channels are recorded this long each run (s
 only_gta = true               # only record channels whose game/title says GTA
 posts_per_run = 1             # per platform per run: 13 hourly runs x 1 = 13 Shorts/day
 skip_hours_after_dud = 3      # a channel whose clips were all junk (AI score 3 or less) is skipped this long
-any_game_channels = ["kaicenat", "ishowspeed", "lacy", "clix", "asianjeff", "yourragegaming", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi", "zackrawrr", "agent00"]   # recorded even when not on GTA: only viral non-GTA moments
+any_game_channels = ["kaicenat", "ishowspeed", "lacy", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi", "zackrawrr", "agent00", "xqc", "theburntpeanut", "dukedennis", "plaqueboymax", "ddg", "thesketchreal", "fanum", "stableronaldo", "jasontheween"]   # recorded even when not on GTA: only viral non-GTA moments
                               # (music reactions, culture, big reactions) are kept, as variety clips
 
 backfill_channels = ["caseoh_", "lacy", "jynxzi"]   # when nothing is waiting to post and they are offline:
@@ -154,6 +155,7 @@ themes = ["dating", "rizz and flirting", "romance and love scenes", "couples", "
                               # Explicit sexual content and nudity are still rejected (age-restriction kills reach).
 themes_in_writer = false      # the writer only reads the transcript and kept inventing "romantic"/"suggestive" hooks that were not in
                               # the video (those clips get rejected); the reviewer, who sees the video, still favours real theme clips
+experiment_every = 20         # about 5% of posts: one in 20 goes to a streamer not posted in the last 5 days (0 = off)
 priority_channels = ["kaicenat", "caseoh_", "lacy", "jynxzi", "moistcr1tikal", "jerma985", "zackrawrr"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 

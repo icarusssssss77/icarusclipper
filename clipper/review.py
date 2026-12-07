@@ -242,6 +242,7 @@ def auto_review(clip_id: str, cfg: dict, src: Path | None = None) -> dict:
 
 
 PERFORMANCE: dict[str, int] = {}   # streamer -> 0/1/2 from real view counts (stats.channel_buckets), set by batch
+KIND_PERFORMANCE: dict[str, int] = {}   # kind of clip (reaction, music_reaction, ...) -> 0/1/2, same source
 
 
 def _rank(m: dict, cfg: dict, variety_due: bool = False):
@@ -251,7 +252,8 @@ def _rank(m: dict, cfg: dict, variety_due: bool = False):
     top = [c.lower() for c in cfg["auto"].get("priority_channels", [])]
     on_theme = bool(cfg["auto"].get("themes")) and m.get("theme") is True
     ch = str(m.get("channel", "")).lower()
-    return ((m.get("tier") == "backup") != variety_due, not on_theme, -PERFORMANCE.get(ch, 1),
+    perf = PERFORMANCE.get(ch, 1) + KIND_PERFORMANCE.get(str(m.get("kind", "")).lower(), 1)
+    return ((m.get("tier") == "backup") != variety_due, not on_theme, -perf,
             ch not in top, -(m.get("ai_review") or {}).get("score", 0), -m["created"])
 
 
@@ -341,6 +343,7 @@ def _post_one(meta: dict, platform: str, variant: int, cfg: dict) -> bool:
         "id": meta["id"], "platform": platform, "date": quota_day(), "at": time.time(),
         "hook_structure": hook.get("structure", "?"), "channel": meta["channel"], "result": result,
         "title": meta.get("title", ""), "tier": meta.get("tier", "gameplay"), "kind": meta.get("kind", ""), "theme": bool(meta.get("theme")),
+        "experiment": bool(meta.get("experiment")),
         "score": (meta.get("ai_review") or {}).get("score")}], indent=2))
     if all(meta["posts"].get(p, {}).get("ok") for p in cfg["upload"]["platforms"]):
         meta["status"] = "posted"
@@ -416,10 +419,24 @@ def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True
             if not ready:
                 break
             hist = [h for h in _history() if h.get("platform") == platform]
-            last = str(hist[-1].get("channel", "")).lower() if hist else ""
-            # not the same streamer twice in a row when another streamer's clip is ready
-            ready.sort(key=lambda m: (str(m.get("channel", "")).lower() == last, _rank(m, cfg, due)))
+            recent = [str(h.get("channel", "")).lower() for h in hist[-4:]]
+            last = recent[-1] if recent else ""
+            # spread the streamers: never the same one twice in a row when another's clip is ready, and
+            # the fewer of the last 4 posts a streamer has, the earlier their clip goes
+            ready.sort(key=lambda m: (str(m.get("channel", "")).lower() == last,
+                                      recent.count(str(m.get("channel", "")).lower()) >= 2, _rank(m, cfg, due)))
             m = ready[0]
+            # the experiment slot (about 1 post in [auto] experiment_every): a streamer this channel has not
+            # posted in the last 5 days, to find out what else gets views
+            every = int(cfg["auto"].get("experiment_every", 0))
+            m.pop("experiment", None)
+            if every >= 2 and not any(h.get("experiment") for h in hist[-(every - 1):]):
+                known = {str(h.get("channel", "")).lower() for h in hist if time.time() - h.get("at", 0) < 5 * 86400}
+                fresh = [x for x in ready if str(x.get("channel", "")).lower() not in known]
+                if fresh:
+                    m = fresh[0]
+                    m["experiment"] = True
+                    log.info("[%s] experiment post: first recent clip of %s", m["id"], m.get("channel"))
             if _recover_unrecorded(m, platform, cfg):
                 continue
             if _post_one(m, platform, m.get("variant", 1), cfg):   # counts its own failed tries

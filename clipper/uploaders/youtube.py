@@ -89,7 +89,8 @@ def upload(video: Path, meta: dict, cfg: dict) -> str:
     body = {
         "snippet": {
             "title": meta["title"][:100],
-            "description": meta["caption"].strip() + "\n\n" + " ".join(f"#{t}" for t in tags),
+            "description": "\n\n".join(x for x in (meta["caption"].strip(), cfg["upload"].get("subscribe_line", "").strip(),
+                                                   " ".join(f"#{t}" for t in tags)) if x),
             "tags": [t for t in search_tags if t][:30],
             "categoryId": "20" if gta else "24",  # Gaming / Entertainment
         },
