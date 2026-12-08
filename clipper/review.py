@@ -423,7 +423,9 @@ def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True
             last = recent[-1] if recent else ""
             # spread the streamers: never the same one twice in a row when another's clip is ready, and
             # the fewer of the last 4 posts a streamer has, the earlier their clip goes
-            ready.sort(key=lambda m: (str(m.get("channel", "")).lower() == last,
+            # ... but a streamer whose Shorts clearly underperform never jumps the line because of that
+            ready.sort(key=lambda m: (PERFORMANCE.get(str(m.get("channel", "")).lower(), 1) == 0,
+                                      str(m.get("channel", "")).lower() == last,
                                       recent.count(str(m.get("channel", "")).lower()) >= 2, _rank(m, cfg, due)))
             m = ready[0]
             # the experiment slot (about 1 post in [auto] experiment_every): a streamer this channel has not

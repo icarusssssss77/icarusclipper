@@ -156,7 +156,7 @@ themes = ["dating", "rizz and flirting", "romance and love scenes", "couples", "
 themes_in_writer = false      # the writer only reads the transcript and kept inventing "romantic"/"suggestive" hooks that were not in
                               # the video (those clips get rejected); the reviewer, who sees the video, still favours real theme clips
 experiment_every = 20         # about 5% of posts: one in 20 goes to a streamer not posted in the last 5 days (0 = off)
-priority_channels = ["kaicenat", "caseoh_", "lacy", "jynxzi", "moistcr1tikal", "jerma985", "zackrawrr"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
+priority_channels = ["kaicenat", "caseoh_", "lacy", "jynxzi", "moistcr1tikal", "jerma985", "zackrawrr", "ddg"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 
 [safety]
