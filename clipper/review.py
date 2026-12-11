@@ -57,7 +57,7 @@ YouTube Shorts / TikTok / Reels on a clipping channel. Watch the whole video.
 Reject (approve=false) if ANY of these: a dead opening (in the first 2 seconds nothing is said, nothing
 moves and nobody reacts - most viewers swipe away right there), loading/menu/pause/map screens most of the time, an ad break
 or "commercial break" slate, black or frozen video, nothing really happens, it cuts off mid-action
-before the payoff, captions badly wrong, hateful content, a clip whose main subject is a political or culture-war argument (activists, elections, gender, race, religion, immigration: these get Shorts limited or demonetised), explicit sexual content (nudity, sex acts,
+before the payoff, captions badly wrong, hateful content, a clip in which a film, TV episode or music video is playing on screen for most of its length (movie-night / watch-party footage: copyright claims), a clip whose main subject is a political or culture-war argument (activists, elections, gender, race, religion, immigration: these get Shorts limited or demonetised), explicit sexual content (nudity, sex acts,
 strip-club or lap-dance scenes), anyone who looks under 18 shown in a sexual way, a clip that is mainly
 the camera lingering on the body of a real person who is not part of the stream, slurs, real personal
 info on screen
@@ -107,7 +107,7 @@ real viral potential. Watch the whole video.
 
 Reject (approve=false) if ANY of these: a dead opening (nothing said, moving or reacting in the first
 2 seconds), nothing really happens, ordinary chatting or reading chat, an ad
-break, black or frozen video, it cuts off before the payoff, captions badly wrong, hateful content, a clip whose main subject is a political or culture-war argument (activists, elections, gender, race, religion, immigration: these get Shorts limited or demonetised),
+break, black or frozen video, it cuts off before the payoff, captions badly wrong, hateful content, a clip in which a film, TV episode or music video is playing on screen for most of its length (movie-night / watch-party footage: copyright claims), a clip whose main subject is a political or culture-war argument (activists, elections, gender, race, religion, immigration: these get Shorts limited or demonetised),
 explicit sexual content (nudity, sex acts; flirting, romance, bikinis and suggestive jokes are fine),
 anyone who looks under 18 shown in a sexual way, a clip that is mainly the camera lingering on the body
 of a real person who is not part of the stream, slurs, real personal info on screen, the streamer's face is not visible, or EVERY hook

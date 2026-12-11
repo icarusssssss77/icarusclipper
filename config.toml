@@ -162,7 +162,7 @@ priority_channels = ["kaicenat", "caseoh_", "lacy", "jynxzi", "moistcr1tikal", "
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 
 [safety]
-hold_ids = ["20261209-190622-ad46", "20261209-190732-e75c"]   # approved clips that must not be posted (political takes approved before the reviewer rule existed)
+hold_ids = ["20261209-190622-ad46", "20261209-190732-e75c", "20261211-193835-ef1d"]   # approved clips that must not be posted (political takes approved before the reviewer rule existed)
 min_minutes_between_posts = 210  # at least 3.5 hours between Shorts: fewer, stronger posts (the last 15 Shorts
                               # got 58 views in total - flooding a channel YouTube is not showing makes it worse)
 [safety.unrecorded_uploads]   # one-time repair: uploads that went out on 2026-12-04 but were never written down (see review._recover_unrecorded)
