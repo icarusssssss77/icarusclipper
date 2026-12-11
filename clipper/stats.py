@@ -156,6 +156,24 @@ def channel_buckets(min_clips: int = 3, min_age_h: float = 6, max_age_d: float =
     return out
 
 
+def lessons(n: int = 6, max_age_d: float = 21) -> str:
+    """The channel's own best and weakest recent Shorts as text for the clip writer ('' when too little is known)."""
+    rows = [(int(h["views"]), str(h.get("channel", "")), str(h.get("title", ""))) for h in review._history()
+            if h.get("views") is not None and h.get("title") and h.get("views_at", 0) - h.get("at", 0) >= 6 * 3600
+            and time.time() - h.get("at", 0) < max_age_d * 86400]
+    if len(rows) < 12:
+        return ""
+    rows.sort(reverse=True)
+    typical = statistics.median(r[0] for r in rows)
+    best = [r for r in rows[:n] if r[0] >= 2 * typical]
+    worst = [r for r in rows if 0 < r[0] <= 0.5 * typical][-n:]   # 0 views = not shown at all, says nothing about the clip
+    if not best:
+        return ""
+    return ("Best: " + "; ".join(f'"{t}" ({c}, {v:,} views)' for v, c, t in best)
+            + (". Weakest: " + "; ".join(f'"{t}" ({c}, {v:,} views)' for v, c, t in worst) if worst else "")
+            + f". A typical Short here gets {int(typical):,} views.")
+
+
 def report(cfg: dict) -> list[dict]:
     rows = []
     for h in review._history():

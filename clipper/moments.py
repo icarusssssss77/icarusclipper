@@ -219,6 +219,16 @@ def package(src: Path, cands: list[tuple[float, float]], cfg: dict, channel: str
                "is placed but the outcome is not shown, the story is set up but not finished). The end time must be "
                "after the result AND the streamer's reaction to it. If the payoff is not inside the window you were "
                "given, set \"keep\": false for that candidate instead of cutting a clip with no ending.")
+    try:
+        from . import stats
+        learned = stats.lessons() if cfg["auto"].get("learn_from_views", True) else ""
+    except Exception:
+        learned = ""
+    if learned:
+        system += ("\n\nWHAT THIS CHANNEL'S VIEWERS ACTUALLY WATCH (real view counts of its own Shorts). " + learned +
+                   " Learn the KIND of moment and the plain style of title from the best ones and score similar "
+                   "moments higher; score moments like the weakest ones lower. Never copy their subject or wording "
+                   "into a clip that is about something else - the rule above still holds: only what is said out loud.")
     themes = cfg["auto"].get("themes") or []
     if themes and cfg["auto"].get("themes_in_writer", False):
         system += ("\n\nPREFERRED THEMES for this channel: " + ", ".join(themes) + ".\n"
