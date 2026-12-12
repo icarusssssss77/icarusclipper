@@ -180,8 +180,12 @@ def auto_review(clip_id: str, cfg: dict, src: Path | None = None) -> dict:
             # streamers whose variety Shorts already get views pass one point lower (their 7s were being thrown away)
             proven = str(meta.get("channel", "")).lower() in [c.lower() for c in cfg["auto"].get("proven_channels", [])]
             need = cfg["auto"].get("backup_min_score", 8) - (1 if proven else 0)
-            if ok and not (str(verdict.get("kind")) in ("music_reaction", "culture", "reaction", "romance")
-                           and int(verdict.get("score", 0)) >= max(need, cfg["auto"]["min_score"])):
+            score = int(verdict.get("score", 0))
+            # a proven streamer's clip of any other kind (a rant, a story) passes at the full bar: those were
+            # being thrown away at score 8 only because of their kind
+            any_kind = proven and score >= cfg["auto"].get("backup_min_score", 8)
+            if ok and not any_kind and not (str(verdict.get("kind")) in ("music_reaction", "culture", "reaction", "romance")
+                                            and score >= max(need, cfg["auto"]["min_score"])):
                 ok = False
                 verdict["reason"] = "not viral enough for a non-GTA clip: " + str(verdict.get("reason", ""))
         elif verdict.get("is_gta6") is False or (ok and _OTHER_GAME.search(str(verdict.get("new_title") or ""))):
