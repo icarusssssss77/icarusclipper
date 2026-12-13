@@ -243,6 +243,11 @@ def run(cfg: dict) -> None:
                 elif vod["duration"] - start >= b["min_new_minutes"] * 60:
                     log.info("[%s] VOD %s: clipping %.0f-%.0f min", name, vod["id"], start / 60, vod["duration"] / 60)
                     f = download_section(vod["url"], start, vod["duration"], WORK / f"{name}.mp4")
+                    if not f and not _vod_timeouts and start >= 2700 and not done_until:
+                        # the very end of a VOD is sometimes not downloadable (empty file): try the
+                        # part 30 minutes earlier once before giving up on this broadcast
+                        log.info("[%s] last part of the VOD gave nothing - trying 30 min earlier", name)
+                        f = download_section(vod["url"], start - 1800, vod["duration"] - 1800, WORK / f"{name}.mp4")
                     if f:
                         state[vod["id"]] = vod["duration"]
                         # an ended broadcast's game is unknown and is almost never GTA 6 now: write its
