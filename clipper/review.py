@@ -405,6 +405,14 @@ def _recover_unrecorded(m: dict, platform: str, cfg: dict) -> bool:
     return True
 
 
+def is_held(m: dict, cfg: dict) -> bool:
+    """A clip that must not be posted: listed by id, or its title has a word that gets Shorts limited."""
+    if m.get("id") in cfg["safety"].get("hold_ids", []):
+        return True
+    title = str(m.get("title", "")).lower()
+    return any(w.lower() in title for w in cfg["safety"].get("hold_title_words", []))
+
+
 def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True) -> dict:
     """Batch runs: post up to n best approved clips per platform now (daily caps and spacing apply).
     `done` = how many this run already posted per platform, so it can be called after every source."""
@@ -419,7 +427,7 @@ def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True
             ready = [m for m in items("approved") if time.time() - m["created"] < max_age
                      and not m["posts"].get(platform, {}).get("ok")
                      and _retryable(m, platform)
-                     and m["id"] not in cfg["safety"].get("hold_ids", [])
+                     and not is_held(m, cfg)
                      and (backups or due or m.get("tier") != "backup")]
             if not ready:
                 break

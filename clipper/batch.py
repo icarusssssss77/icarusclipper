@@ -192,8 +192,8 @@ def run(cfg: dict) -> None:
     any_game = {c.lower() for c in b.get("any_game_channels", [])}
     topics: dict[str, str] = {}                        # channel -> "any" when it is not a GTA stream
     backfill_from = {c.lower() for c in b.get("backfill_channels", [])}
-    held = cfg["safety"].get("hold_ids", [])   # held clips never post: they must not stop the search for new ones
-    queue_has_clips = any(m["id"] not in held for m in review.items("approved"))
+    # held clips never post: they must not stop the search for new ones
+    queue_has_clips = any(not review.is_held(m, cfg) for m in review.items("approved"))
 
     for ch in cfg["stream"]["channels"]:               # list order = priority (biggest first)
         if len(sources) + len(to_record) >= b["max_channels"]:
