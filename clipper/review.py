@@ -409,8 +409,8 @@ def is_held(m: dict, cfg: dict) -> bool:
     """A clip that must not be posted: listed by id, or its title has a word that gets Shorts limited."""
     if m.get("id") in cfg["safety"].get("hold_ids", []):
         return True
-    title = str(m.get("title", "")).lower()
-    return any(w.lower() in title for w in cfg["safety"].get("hold_title_words", []))
+    words = set(re.findall(r"[a-z']+", str(m.get("title", "")).lower()))
+    return any(w.lower() in words for w in cfg["safety"].get("hold_title_words", []))
 
 
 def post_batch(cfg: dict, n: int, done: dict | None = None, backups: bool = True) -> dict:
