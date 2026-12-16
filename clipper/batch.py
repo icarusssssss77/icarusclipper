@@ -133,11 +133,22 @@ def _download_section_ffmpeg(url: str, start: float, end: float, out: Path) -> P
                             "-crf", "23", "-c:a", "aac", "-b:a", "128k", str(out)],
                            capture_output=True, text=True, timeout=720)
         from .pipeline import duration
-        if r.returncode == 0 and out.exists() and duration(out) >= 60:
+        try:
+            usable = r.returncode == 0 and out.exists() and duration(out) >= 60
+        except Exception:   # an empty file has no readable length
+            usable = False
+        if usable:
             log.info("VOD fallback (ffmpeg) worked: %s", url)
             return out
         log.warning("VOD fallback gave no usable file (exit %s, %s bytes): %s", r.returncode,
                     out.stat().st_size if out.exists() else 0, (r.stderr or "").strip()[-400:])
+        try:   # say how long the VOD's own playlist really is: helps tell "part is past the end" from other causes
+            pr = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 stream[0]], capture_output=True, text=True, timeout=60)
+            log.warning("VOD fallback: playlist length %s s, asked for %d-%d s (%s)", (pr.stdout or "?").strip(),
+                        int(start), int(end), (pr.stderr or "").strip()[-200:])
+        except Exception as e:
+            log.warning("VOD fallback: could not measure the playlist (%s)", e)
     except subprocess.TimeoutExpired:
         log.warning("VOD fallback timed out: %s", url)
         global _vod_timeouts
