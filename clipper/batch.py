@@ -149,6 +149,12 @@ def _download_section_ffmpeg(url: str, start: float, end: float, out: Path) -> P
                         int(start), int(end), (pr.stderr or "").strip()[-200:])
         except Exception as e:
             log.warning("VOD fallback: could not measure the playlist (%s)", e)
+        try:   # and which encodings the VOD offers: the ones that cannot be cut share something
+            fl = subprocess.run(["yt-dlp", "--no-warnings", "-F", url], capture_output=True, text=True, timeout=90)
+            for line in (fl.stdout or "").strip().splitlines()[-10:]:
+                log.warning("VOD formats: %s", line[:170])
+        except Exception as e:
+            log.warning("VOD formats: could not list (%s)", e)
     except subprocess.TimeoutExpired:
         log.warning("VOD fallback timed out: %s", url)
         global _vod_timeouts
