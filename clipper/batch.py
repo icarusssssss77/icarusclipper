@@ -94,7 +94,7 @@ def download_section(url: str, start: float, end: float, out: Path) -> Path | No
     A slow or stuck download gives up after 15 minutes instead of failing the run."""
     out.parent.mkdir(parents=True, exist_ok=True)
     try:
-        r = subprocess.run(["yt-dlp", "--no-warnings", "-q", "-f", "720p/720p30/720p60/best[height<=720]/best",
+        r = subprocess.run(["yt-dlp", "--no-warnings", "-q", "-f", "best[height<=720][vcodec^=avc1]/720p/720p30/720p60/best[height<=720]/best",
                             "--download-sections", f"*{int(start)}-{int(end)}", "--force-keyframes-at-cuts",
                             "-o", str(out), url], timeout=900, stderr=subprocess.PIPE, text=True)
     except subprocess.TimeoutExpired:
@@ -122,7 +122,7 @@ def _download_section_ffmpeg(url: str, start: float, end: float, out: Path) -> P
     """Second way to get a VOD part, for broadcasts where yt-dlp's own cutting writes an empty file:
     ask yt-dlp only for the stream address and let ffmpeg seek and re-encode the part."""
     try:
-        g = subprocess.run(["yt-dlp", "--no-warnings", "-g", "-f", "720p/720p30/720p60/best[height<=720]/best", url],
+        g = subprocess.run(["yt-dlp", "--no-warnings", "-g", "-f", "best[height<=720][vcodec^=avc1]/720p/720p30/720p60/best[height<=720]/best", url],
                            capture_output=True, text=True, timeout=90)
         stream = (g.stdout or "").strip().splitlines()
         if g.returncode != 0 or not stream:
