@@ -142,6 +142,9 @@ def _download_section_ffmpeg(url: str, start: float, end: float, out: Path) -> P
             return out
         log.warning("VOD fallback gave no usable file (exit %s, %s bytes): %s", r.returncode,
                     out.stat().st_size if out.exists() else 0, (r.stderr or "").strip()[-400:])
+        out.unlink(missing_ok=True)
+        if _download_section_segments(stream[0], start, end, out):
+            return out
         try:   # say how long the VOD's own playlist really is: helps tell "part is past the end" from other causes
             pr = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                  stream[0]], capture_output=True, text=True, timeout=60)
@@ -164,6 +167,60 @@ def _download_section_ffmpeg(url: str, start: float, end: float, out: Path) -> P
     for f in out.parent.glob(out.stem + ".*"):
         f.unlink(missing_ok=True)
     return None
+
+
+def _download_section_segments(playlist: str, start: float, end: float, out: Path) -> bool:
+    """Third way, for VODs where ffmpeg reads the stream as broken ("Invalid NAL unit size"): fetch the
+    playlist ourselves, download only the segments that cover the part (plus the playlist's init
+    segment, which fragmented-MP4 VODs need and ffmpeg's seeking can skip), join them and cut locally."""
+    import requests
+    from urllib.parse import urljoin
+    from .pipeline import duration
+    raw = out.with_suffix(".raw")
+    try:
+        text = requests.get(playlist, timeout=30).text
+        if "#EXT-X-STREAM-INF" in text:   # a master playlist: take its first variant
+            playlist = urljoin(playlist, next(l for l in text.splitlines() if l and not l.startswith("#")))
+            text = requests.get(playlist, timeout=30).text
+        init, segs, t, dur = None, [], 0.0, 0.0
+        for line in text.splitlines():
+            line = line.strip()
+            if line.startswith("#EXT-X-MAP:") and 'URI="' in line:
+                init = urljoin(playlist, line.split('URI="', 1)[1].split('"', 1)[0])
+            elif line.startswith("#EXTINF:"):
+                dur = float(line[8:].split(",", 1)[0] or 0)
+            elif line and not line.startswith("#"):
+                if t + dur > start and t < end:
+                    segs.append((t, urljoin(playlist, line)))
+                t += dur
+        if not segs:
+            log.warning("VOD segments: none cover %d-%d s (playlist has %.0f s)", int(start), int(end), t)
+            return False
+        first = segs[0][0]
+        with open(raw, "wb") as f:
+            for u in ([init] if init else []) + [u for _, u in segs]:
+                r = requests.get(u, timeout=60)
+                if r.status_code != 200:
+                    u2 = u.replace(".ts", "-muted.ts") if u.endswith(".ts") else u   # muted parts get renamed
+                    r = requests.get(u2, timeout=60)
+                r.raise_for_status()
+                f.write(r.content)
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(max(0, int(start - first))),
+                            "-i", str(raw), "-t", str(int(end - start)), "-c:v", "libx264", "-preset", "veryfast",
+                            "-crf", "23", "-c:a", "aac", "-b:a", "128k", str(out)],
+                           capture_output=True, text=True, timeout=720)
+        try:
+            ok = r.returncode == 0 and out.exists() and duration(out) >= 60
+        except Exception:
+            ok = False
+        log.warning("VOD segments (%d, init=%s, %d bytes): %s %s", len(segs), bool(init), raw.stat().st_size,
+                    "worked" if ok else "no usable file", "" if ok else (r.stderr or "").strip()[-300:])
+        return ok
+    except Exception as e:
+        log.warning("VOD segments failed: %s", e)
+        return False
+    finally:
+        raw.unlink(missing_ok=True)
 
 
 def record_live(url: str, minutes: float, out: Path) -> Path | None:
