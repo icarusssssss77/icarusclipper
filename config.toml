@@ -147,7 +147,7 @@ gameplay_only = true          # gameplay is the main content; clips without the 
 backup_when_no_gameplay = true  # ...unless they're clearly about GTA 6 ("variety" clips: music reactions,
 backup_min_score = 8          #    cultural references, viral talk). Variety clips need this AI score.
 variety_every = 2             # every 3rd post may be a variety clip when one is ready (0 = only when no gameplay)
-proven_channels = ["caseoh_", "lacy", "jynxzi", "moistcr1tikal", "jerma985", "kaicenat", "ddg", "zackrawrr"]   # their variety Shorts get ~1,000 views: score 7 is enough
+proven_channels = ["caseoh_", "lacy", "jynxzi", "moistcr1tikal", "kaicenat", "agent00", "ddg", "zackrawrr"]   # their variety Shorts get ~1,000 views: score 7 is enough
 other_games_as_variety = true   # a strong moment in another game is re-checked as a non-GTA variety clip (own title, no GTA tags)
 themes = ["dating", "rizz and flirting", "romance and love scenes", "couples", "relationship and therapy talk",
           "attractive characters, bikinis and beach or club scenes (suggestive, never explicit)"]
@@ -158,7 +158,7 @@ themes_in_writer = false      # the writer only reads the transcript and kept in
 weak_channels = ["clix", "asianjeff", "yourragegaming", "maximilian_dood", "tfue"]   # their Shorts keep underperforming: posted only when nothing else is ready
 learn_from_views = true       # the clip writer is shown the channel's best and weakest recent Shorts with their view counts
 experiment_every = 10         # about 10% of posts: one in 10 goes to a streamer not posted in the last 5 days (0 = off)
-priority_channels = ["kaicenat", "caseoh_", "lacy", "jynxzi", "moistcr1tikal", "jerma985", "zackrawrr", "ddg"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
+priority_channels = ["kaicenat", "caseoh_", "jynxzi", "agent00", "moistcr1tikal", "lacy", "zackrawrr", "ddg"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 
 [safety]
