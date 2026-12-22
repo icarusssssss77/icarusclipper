@@ -88,13 +88,17 @@ def is_live(url: str) -> bool:
 _vod_timeouts = 0   # stuck VOD downloads this run: after one, the rest are skipped (they stall together)
 
 
-def download_section(url: str, start: float, end: float, out: Path) -> Path | None:
+TWITCH_FMT = "best[height<=720][vcodec^=avc1]/720p/720p30/720p60/best[height<=720]/best"
+YOUTUBE_FMT = "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]/b"
+
+
+def download_section(url: str, start: float, end: float, out: Path, fmt: str = TWITCH_FMT) -> Path | None:
     """Download one part of an ENDED stream's VOD (live channels are recorded instead). Cuts are
     re-encoded at the edges: a plain stream copy gave files whose length could not be read.
     A slow or stuck download gives up after 15 minutes instead of failing the run."""
     out.parent.mkdir(parents=True, exist_ok=True)
     try:
-        r = subprocess.run(["yt-dlp", "--no-warnings", "-q", "-f", "best[height<=720][vcodec^=avc1]/720p/720p30/720p60/best[height<=720]/best",
+        r = subprocess.run(["yt-dlp", "--no-warnings", "-q", "-f", fmt, "--merge-output-format", "mp4",
                             "--download-sections", f"*{int(start)}-{int(end)}", "--force-keyframes-at-cuts",
                             "-o", str(out), url], timeout=900, stderr=subprocess.PIPE, text=True)
     except subprocess.TimeoutExpired:
@@ -115,6 +119,8 @@ def download_section(url: str, start: float, end: float, out: Path) -> Path | No
                 out.stat().st_size if out.exists() else 0, url, (r.stderr or "").strip()[-400:])
     for f in out.parent.glob(out.stem + ".*"):
         f.unlink(missing_ok=True)
+    if fmt != TWITCH_FMT:   # the fallbacks below are for Twitch VODs
+        return None
     return _download_section_ffmpeg(url, start, end, out)
 
 
@@ -122,7 +128,7 @@ def _download_section_ffmpeg(url: str, start: float, end: float, out: Path) -> P
     """Second way to get a VOD part, for broadcasts where yt-dlp's own cutting writes an empty file:
     ask yt-dlp only for the stream address and let ffmpeg seek and re-encode the part."""
     try:
-        g = subprocess.run(["yt-dlp", "--no-warnings", "-g", "-f", "best[height<=720][vcodec^=avc1]/720p/720p30/720p60/best[height<=720]/best", url],
+        g = subprocess.run(["yt-dlp", "--no-warnings", "-g", "-f", TWITCH_FMT, url],
                            capture_output=True, text=True, timeout=90)
         stream = (g.stdout or "").strip().splitlines()
         if g.returncode != 0 or not stream:
@@ -223,6 +229,62 @@ def _download_section_segments(playlist: str, start: float, end: float, out: Pat
         raw.unlink(missing_ok=True)
 
 
+def pick_video(cfg: dict, state: dict) -> tuple[str, Path, str] | None:
+    """[videos]: one long YouTube video per run (podcasts, interviews, explainers). Channels are taken in turn;
+    from each channel's newest uploads the first one not used up is cut around its MOST REPLAYED part
+    (YouTube's own heatmap), or walked from the start in windows when it has none. Returns (name, file, link)."""
+    v = cfg.get("videos") or {}
+    chans = v.get("channels") or []
+    if not v.get("enabled") or not chans:
+        return None
+    win = v.get("window_minutes", 12) * 60
+    done = state.setdefault("videos", {})          # video id -> list of [start, end] already clipped
+    turn = int(state.get("videos_turn", 0))
+    for k in range(len(chans)):
+        ch = chans[(turn + k) % len(chans)]
+        url = ch if "://" in ch else f"https://www.{ch}" if ch.startswith("youtube.com") else f"https://www.youtube.com/{ch}"
+        name = url.rstrip("/").split("/")[-1].lstrip("@").lower()
+        lst = _yt_json(["--flat-playlist", "--playlist-items", f"1:{v.get('newest', 3)}", url.rstrip("/") + "/videos"])
+        for e in (lst or {}).get("entries") or []:
+            vid = e.get("id")
+            if not vid or done.get(vid) == "used":
+                continue
+            if e.get("duration") and e["duration"] < v.get("min_minutes", 8) * 60:
+                continue
+            info = _yt_json([f"https://www.youtube.com/watch?v={vid}"], timeout=120)
+            if not info or not info.get("duration"):
+                log.info("[%s] video %s: no info (YouTube may be blocking this server)", name, vid)
+                continue
+            if time.time() - float(info.get("timestamp") or time.time()) > v.get("max_age_days", 10) * 86400:
+                break                                  # the rest of this channel's list is older still
+            length, used = float(info["duration"]), done.setdefault(vid, [])
+            free = lambda a, b: all(b <= x or a >= y for x, y in used)
+            peaks = sorted(info.get("heatmap") or [], key=lambda h: -h.get("value", 0))
+            start = None
+            for h in peaks:                            # most replayed first
+                mid = (h["start_time"] + h["end_time"]) / 2
+                a = max(0.0, min(mid - win / 2, length - win))
+                if free(a, a + win):
+                    start = a
+                    break
+            if start is None and not peaks:
+                start = next((a for a in range(60, int(length - 120), int(win)) if free(a, a + win)), None)
+            if start is None or len(used) >= v.get("windows_per_video", 3):
+                done[vid] = "used"
+                continue
+            used.append([start, min(length, start + win)])
+            log.info("[%s] video %s '%s': clipping %.0f-%.0f min (%s)", name, vid, str(info.get("title", ""))[:60],
+                     start / 60, (start + win) / 60, "most replayed part" if peaks else "next part")
+            f = download_section(f"https://www.youtube.com/watch?v={vid}", start, min(length, start + win),
+                                 WORK / f"{name}-yt.mp4", fmt=YOUTUBE_FMT)
+            state["videos_turn"] = (turn + k + 1) % len(chans)
+            if f:
+                return name, f, f"https://www.youtube.com/watch?v={vid}"
+            return None                                # one download try per run
+    state["videos_turn"] = (turn + 1) % len(chans)
+    return None
+
+
 def record_live(url: str, minutes: float, out: Path) -> Path | None:
     out.parent.mkdir(parents=True, exist_ok=True)
     sl = subprocess.Popen(["streamlink", "--stdout", "--loglevel", "error", url,
@@ -251,6 +313,11 @@ def run(cfg: dict) -> None:
             log.info("views so far (2 = above typical, 0 = below): %s", review.PERFORMANCE)
     except Exception as e:
         log.warning("could not read view counts: %s", e)
+    try:   # today's original AI-voiced Short ([originals]), queued like any approved clip
+        from . import originals
+        originals.maybe_make(cfg)
+    except Exception as e:
+        log.warning("original Short failed: %s", e)
     # 1) clips approved in earlier runs: post one right away, before any recording
     posted = review.post_batch(cfg, b["posts_per_run"], {})   # variety clips too: they are what gets views, no reason to wait for the end of the run
     # 2) clips an earlier run rendered but never got reviewed (it crashed or ran out of time)
@@ -352,6 +419,14 @@ def run(cfg: dict) -> None:
             t.join()
         links = dict(to_record)
         sources += [(n, f, links[n].removesuffix("/live")) for n, f in results.items() if f]
+
+    try:   # one long YouTube video (podcast / interview / explainer) per run, on top of the streams
+        picked = pick_video(cfg, state)
+        if picked:
+            sources.append(picked)
+            topics[picked[0]] = "any"
+    except Exception as e:
+        log.warning("video source failed: %s", e)
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(state, indent=2))

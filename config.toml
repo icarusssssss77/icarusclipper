@@ -176,6 +176,42 @@ experiment_every = 7          # about 10% of posts: one in 10 goes to a streamer
 priority_channels = ["kaicenat", "caseoh_", "jynxzi", "agent00", "moistcr1tikal", "lacy", "zackrawrr", "ddg"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 
+[videos]                      # besides streams: one long YouTube video per run, cut around its MOST REPLAYED part
+enabled = true
+channels = [                  # podcasts / interviews / explainers on money, AI, beauty, famous people (taken in turn)
+  "youtube.com/@AlexHormozi",       # money - openly encourages people to clip and repost him
+  "youtube.com/@MyFirstMillionPod", # money, business ideas
+  "youtube.com/@jubilee",           # dating, beauty standards, debates - very viral
+  "youtube.com/@impaulsive",        # celebrities, famous guests
+  "youtube.com/@TheDiaryOfACEO",    # money, health, famous guests
+  "youtube.com/@FirstWeFeast",      # Hot Ones: celebrities and famous women
+  "youtube.com/@allin",             # AI, tech, money
+  "youtube.com/@lexfridman",        # AI
+]
+newest = 3                    # look at each channel's 3 newest uploads
+min_minutes = 8               # skip short videos (those are already Shorts-sized)
+max_age_days = 10
+window_minutes = 12           # part downloaded and clipped per run
+windows_per_video = 3         # then the video counts as used
+
+[originals]                   # original faceless Shorts: AI-written script + AI voice + text slides (own content, monetizable)
+enabled = true
+per_day = 1                   # one a day to start: the view counts decide whether to make more
+channel_label = "originals"
+voices = ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural", "en-US-BrianMultilingualNeural", "en-US-EmmaMultilingualNeural"]
+topics = [
+  "money hacks most people don't know",
+  "AI tools that feel illegal to know",
+  "beauty standards in different countries",
+  "how rich people think about money differently",
+  "fashion rules that instantly make you look expensive",
+  "surprising facts about famous women",
+  "side hustles you can start with AI",
+  "money mistakes people make in their 20s",
+  "skincare and cosmetics myths vs facts",
+  "AI news this month explained simply",
+]
+
 [safety]
 hold_ids = ["20261209-190622-ad46", "20261209-190732-e75c", "20261211-193835-ef1d"]   # approved clips that must not be posted (political takes approved before the reviewer rule existed)
 hold_title_words = ["terrorist", "terrorism", "suicide", "nazi", "rape"]   # a clip with one of these in its title is never posted (YouTube limits such titles)
