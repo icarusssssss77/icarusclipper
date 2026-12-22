@@ -12,6 +12,16 @@ channels = [
   "jynxzi",
   "lacy",                     # own clipping program (Discord)
   "moistcr1tikal",
+  # Dec 22 themes, high in the list so runs reach them: AI / money explainers, fashion, women streamers
+  "atrioc",
+  "emiru",
+  "theprimeagen",
+  "valkyrae",
+  "extraemily",
+  "pokimane",
+  "piratesoftware",
+  "tarik",
+  "sakurashymko",
   "jerma985",
   "zackrawrr",
   "agent00",
@@ -38,14 +48,6 @@ channels = [
   "tfue",
   "ninja",
   "shroud",
-  # new for variety (Dec 22): big non-GTA streamers not tried yet
-  "emiru",
-  "tarik",
-  "sakurashymko",
-  # AI / tech / explainers (Dec 22: shift toward AI and learn-something clips)
-  "theprimeagen",
-  "atrioc",
-  "piratesoftware",
   "nickmercs",
   "youtube.com/@timthetatman/live",
 ]
@@ -141,7 +143,7 @@ live_record_minutes = 15      # live channels are recorded this long each run (s
 only_gta = true               # only record channels whose game/title says GTA
 posts_per_run = 1             # per platform per run: 13 hourly runs x 1 = 13 Shorts/day
 skip_hours_after_dud = 3      # a channel whose clips were all junk (AI score 3 or less) is skipped this long
-any_game_channels = ["kaicenat", "ishowspeed", "lacy", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi", "zackrawrr", "agent00", "xqc", "theburntpeanut", "dukedennis", "plaqueboymax", "ddg", "thesketchreal", "fanum", "stableronaldo", "jasontheween", "emiru", "tarik", "sakurashymko", "theprimeagen", "atrioc", "piratesoftware"]   # recorded even when not on GTA: only viral non-GTA moments
+any_game_channels = ["kaicenat", "ishowspeed", "lacy", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi", "zackrawrr", "agent00", "xqc", "theburntpeanut", "dukedennis", "plaqueboymax", "ddg", "thesketchreal", "fanum", "stableronaldo", "jasontheween", "emiru", "tarik", "sakurashymko", "theprimeagen", "atrioc", "piratesoftware", "valkyrae", "pokimane", "extraemily"]   # recorded even when not on GTA: only viral non-GTA moments
                               # (music reactions, culture, big reactions) are kept, as variety clips
 
 backfill_channels = ["caseoh_", "lacy", "jynxzi"]   # when nothing is waiting to post and they are offline:
@@ -159,6 +161,9 @@ variety_every = 2             # every 3rd post may be a variety clip when one is
 proven_channels = ["caseoh_", "lacy", "jynxzi", "moistcr1tikal", "kaicenat", "agent00", "ddg", "zackrawrr"]   # their variety Shorts get ~1,000 views: score 7 is enough
 other_games_as_variety = true   # a strong moment in another game is re-checked as a non-GTA variety clip (own title, no GTA tags)
 themes = ["AI and tech: streamers trying, reacting to or explaining AI tools, robots and AI videos (learn-something or mind-blown moments)",
+          "money and finance: making money, salaries, business deals, investing, stocks and crypto talk, expensive purchases, money advice",
+          "fashion and style: outfits, fits, glow-ups, makeup, designer clothes, outfit ratings",
+          "attractive women and girls: a woman streamer's best moments, the streamer reacting to a good-looking woman (playful, never explicit)",
           "dating", "rizz and flirting", "romance and love scenes", "couples", "relationship and therapy talk",
           "attractive characters, bikinis and beach or club scenes (suggestive, never explicit)"]
                               # clips about these are looked for first, scored higher and posted first ([] = off).
