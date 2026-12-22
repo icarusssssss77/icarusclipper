@@ -431,7 +431,12 @@ def run(cfg: dict) -> None:
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(state, indent=2))
 
+    from . import captions
+    translate = {c.lower() for c in b.get("translate_channels", [])}
     for ch, f, link in sources:
+        captions.TRANSLATE = ch.lower() in translate   # Darija / Arabic speech -> English captions
+        if captions.TRANSLATE:
+            log.info("[%s] non-English streamer: speech is translated to English captions", ch)
         try:
             metas = pipeline.process_vod(str(f), cfg, ch, None, source_label=link, topic=topics.get(ch, "gta"))
             # nothing usable at all (not in-game, AFK, sleeping): don't spend the next runs on this channel

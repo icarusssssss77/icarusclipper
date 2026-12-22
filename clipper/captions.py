@@ -40,6 +40,11 @@ FIXES = {"gta": "GTA", "leonida": "Leonida", "lucia": "Lucia", "jason": "Jason",
          "rockstar": "Rockstar", "gta6": "GTA 6", "vi": "6"}
 
 
+# Set by the batch run per streamer: True for non-English streamers ([batch] translate_channels, e.g. Moroccan
+# Darija). Whisper then translates the speech straight into English, so captions and titles come out in English.
+TRANSLATE = False
+
+
 def transcribe(wav: Path, model_name: str, vocab: str = "") -> list[dict]:
     import wave
 
@@ -50,8 +55,8 @@ def transcribe(wav: Path, model_name: str, vocab: str = "") -> list[dict]:
     if len(audio) < 1600:
         return []
     segments, _ = _model(model_name).transcribe(
-        audio, word_timestamps=True, vad_filter=True, language="en",
-        initial_prompt=vocab or None,
+        audio, word_timestamps=True, vad_filter=True, language=None if TRANSLATE else "en",
+        task="translate" if TRANSLATE else "transcribe", initial_prompt=None if TRANSLATE else (vocab or None),
     )
     words = []
     prev = ""
