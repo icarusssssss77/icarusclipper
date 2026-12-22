@@ -69,6 +69,37 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}   # optional: view counts for the views report
         run: python -m clipper batch
 
+      - name: Collect posted clips for TikTok / Instagram
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, re, shutil, time
+          from pathlib import Path
+          q, out = Path("output/queue"), Path("output/crosspost")
+          out.mkdir(parents=True, exist_ok=True)
+          for meta_file in q.glob("*/meta.json"):
+              m = json.loads(meta_file.read_text())
+              yt = (m.get("posts") or {}).get("youtube") or {}
+              if not yt.get("ok") or time.time() - float(yt.get("at", 0)) > 24 * 3600:
+                  continue
+              v = meta_file.parent / f"v{yt.get('variant', m.get('variant', 1))}.mp4"
+              if not v.exists():
+                  continue
+              name = re.sub(r"[^A-Za-z0-9 _-]", "", m.get("title", m["id"]))[:60].strip() or m["id"]
+              shutil.copy(v, out / f"{name}.mp4")
+              (out / f"{name}.txt").write_text(f"{m.get('title', '')}\n\nCredit: {m.get('channel', '')} on Twitch\n#shorts #{m.get('channel', '')} #streamer\nYouTube: {yt.get('result', '')}\n")
+          PY
+          ls output/crosspost
+
+      - name: Upload posted clips (download from the run page)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: posted-clips
+          path: output/crosspost
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Notify on failure
         if: failure()
         env:
