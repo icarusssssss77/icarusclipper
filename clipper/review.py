@@ -142,9 +142,9 @@ def _themes_line(cfg: dict) -> str:
         return 'Set "theme": false.'
     return ('Set "theme": true if the clip is mainly about one of the channel\'s priority themes ('
             + ", ".join(themes) + "): the streamer trying, testing, reacting to or explaining an AI tool, robot or "
-            "AI-made video in a way a viewer learns something or is amazed, money talk (making money, salaries, deals, investing, "
-            "crypto or stocks, big purchases), fashion (outfits, glow-ups, makeup, designer clothes), a good-looking "
-            "woman (a woman streamer's moment, or a streamer reacting to one), flirting or rizzing someone, a date, a love or romance scene, a couple "
+            "AI-made video in a way a viewer learns something or is amazed, money talk (making money, money hacks, side hustles, salaries, deals, investing, "
+            "crypto or stocks, big purchases), fashion and beauty (outfits, glow-ups, makeup, skincare, cosmetics, beauty standards, designer clothes), a famous or good-looking "
+            "woman (a woman streamer's moment, a celebrity on stream, or a streamer reacting to one), flirting or rizzing someone, a date, a love or romance scene, a couple "
             "moment, relationship or therapy-style talk, or the streamer reacting to an attractive character, "
             "a bikini / beach / club scene. Otherwise false. If you write a new_title for such a clip keep it "
             "clean and playful: no explicit sexual words or body-part words.")

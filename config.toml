@@ -161,9 +161,9 @@ variety_every = 2             # every 3rd post may be a variety clip when one is
 proven_channels = ["caseoh_", "lacy", "jynxzi", "moistcr1tikal", "kaicenat", "agent00", "ddg", "zackrawrr"]   # their variety Shorts get ~1,000 views: score 7 is enough
 other_games_as_variety = true   # a strong moment in another game is re-checked as a non-GTA variety clip (own title, no GTA tags)
 themes = ["AI and tech: streamers trying, reacting to or explaining AI tools, robots and AI videos (learn-something or mind-blown moments)",
-          "money and finance: making money, salaries, business deals, investing, stocks and crypto talk, expensive purchases, money advice",
-          "fashion and style: outfits, fits, glow-ups, makeup, designer clothes, outfit ratings",
-          "attractive women and girls: a woman streamer's best moments, the streamer reacting to a good-looking woman (playful, never explicit)",
+          "money and finance: making money, money hacks and side hustles, salaries, business deals, investing, stocks and crypto talk, expensive purchases, money advice",
+          "fashion, beauty and cosmetics: outfits, fits, glow-ups, makeup, skincare, cosmetic products, beauty standards talk, designer clothes, outfit ratings",
+          "attractive and famous women: women streamers' best moments, celebrities and famous women on stream, the streamer reacting to a good-looking woman (playful, never explicit)",
           "dating", "rizz and flirting", "romance and love scenes", "couples", "relationship and therapy talk",
           "attractive characters, bikinis and beach or club scenes (suggestive, never explicit)"]
                               # clips about these are looked for first, scored higher and posted first ([] = off).
