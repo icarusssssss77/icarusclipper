@@ -51,7 +51,6 @@ jobs:
             output/batch_state.json
             output/upload_history.json
             output/facecams.json
-            output/originals.json
             output/queue
           key: clipper-state-${{ github.run_id }}
           restore-keys: clipper-state-
@@ -124,6 +123,5 @@ jobs:
             output/batch_state.json
             output/upload_history.json
             output/facecams.json
-            output/originals.json
             output/queue
           key: clipper-state-${{ github.run_id }}

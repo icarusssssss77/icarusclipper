@@ -179,7 +179,7 @@ priority_channels = ["kaicenat", "caseoh_", "jynxzi", "agent00", "moistcr1tikal"
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 
 [videos]                      # besides streams: one long YouTube video per run, cut around its MOST REPLAYED part
-enabled = true
+enabled = false               # off: YouTube asks GitHub's servers to "sign in to confirm you're not a bot" (Dec 22 test)
 channels = [                  # podcasts / interviews / explainers on money, AI, beauty, famous people (taken in turn)
   "youtube.com/@AlexHormozi",       # money - openly encourages people to clip and repost him
   "youtube.com/@MyFirstMillionPod", # money, business ideas
@@ -245,3 +245,5 @@ vod_hours = 12
 
 [stats]                       # views report printed at the end of each run
 extra_videos = ["dKB65Q82JrA", "xx-eorqYDHE"]   # the first two Shorts, posted before the history was kept
+# posted by run #236, which started without the saved state (cache paths changed): added to the history once
+adopt_posts = [{id = "20261222-180326-b249", platform = "youtube", date = "2026-12-22", at = 1797962641, hook_structure = "original", channel = "originals", result = "https://youtube.com/shorts/_uJzm58dO8Q", title = "3 Hidden Money Hacks You Need", tier = "backup", kind = "original", theme = true, experiment = true, score = 8}]

@@ -301,6 +301,7 @@ def run(cfg: dict) -> None:
     shutil.rmtree(WORK, ignore_errors=True)
     try:   # real view counts decide whose clips go first (never fails the run)
         from . import stats
+        stats.adopt(cfg.get("stats", {}).get("adopt_posts", []))
         stats.refresh(cfg.get("stats", {}).get("extra_videos", []))
         review.PERFORMANCE = stats.channel_buckets()
         review.KIND_PERFORMANCE = {k: v for k, v in stats.channel_buckets(key="kind").items() if k}
@@ -315,7 +316,9 @@ def run(cfg: dict) -> None:
         log.warning("could not read view counts: %s", e)
     try:   # today's original AI-voiced Short ([originals]), queued like any approved clip
         from . import originals
-        originals.maybe_make(cfg)
+        originals.maybe_make(cfg, state)
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps(state, indent=2))
     except Exception as e:
         log.warning("original Short failed: %s", e)
     # 1) clips approved in earlier runs: post one right away, before any recording

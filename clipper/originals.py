@@ -6,7 +6,6 @@ At most [originals] per_day are made; each goes into the queue as an approved cl
 like the others (the posting order and view counts decide how often they win)."""
 from __future__ import annotations
 
-import json
 import logging
 import random
 import shutil
@@ -22,7 +21,6 @@ from . import edit, llm, review
 from .config import ROOT
 
 log = logging.getLogger(__name__)
-STATE = ROOT / "output" / "originals.json"
 
 PALETTES = {   # (top colour, bottom colour, accent) per topic family
     "money": ("#0B3D2E", "#02140F", "#3DFF9A"),
@@ -167,23 +165,26 @@ def make_one(cfg: dict, topic: str, avoid: list[str], tts=None) -> dict | None:
     return meta
 
 
-def maybe_make(cfg: dict) -> None:
-    """Called once per batch run: makes today's original Short(s) if not done yet."""
+def maybe_make(cfg: dict, state: dict) -> None:
+    """Called once per batch run: makes today's original Short(s) if not done yet. Its memory is kept in
+    the batch state (state["originals"]), which the workflow saves between runs."""
     o = cfg.get("originals") or {}
     if not o.get("enabled") or not o.get("topics"):
         return
-    st = json.loads(STATE.read_text()) if STATE.exists() else {}
+    st = state.get("originals") or {}
     day = review.quota_day()
     if st.get("day") != day:
-        st = {"day": day, "made": 0, "titles": st.get("titles", []), "turn": st.get("turn", 0)}
+        st = {"day": day, "made": 0, "titles": st.get("titles", [])[-60:], "turn": st.get("turn", 0)}
+    posted = [h for h in review._history() if h.get("kind") == "original"]   # also counts posts the state missed
+    st["made"] = max(st["made"], sum(1 for h in posted if h.get("date") == day))
+    st["turn"] = max(st["turn"], len(posted))
+    st["titles"] = list(dict.fromkeys(st["titles"] + [h.get("title", "") for h in posted if h.get("title")]))
+    state["originals"] = st
     if st["made"] >= int(o.get("per_day", 1)):
         return
     topic = o["topics"][st["turn"] % len(o["topics"])]
     st["turn"] += 1
     st["made"] += 1          # counted even on failure: never retry all day long
-    STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(st, indent=2))
     m = make_one(cfg, topic, st["titles"])
     if m:
         st["titles"].append(m["title"])
-        STATE.write_text(json.dumps(st, indent=2))

@@ -119,6 +119,21 @@ def _fetch(ids: list[str]) -> dict[str, int]:
     return views
 
 
+def adopt(posts: list[dict]) -> None:
+    """[stats] adopt_posts: Shorts that were posted but are missing from the upload history (a run that
+    started without the saved state). Added once, so caps, spacing and view stats count them."""
+    if not posts:
+        return
+    hist = review._history()
+    have = {_video_id(str(h.get("result", ""))) for h in hist}
+    new = [dict(p) for p in posts if _video_id(str(p.get("result", ""))) not in have]
+    if new:
+        hist = sorted(hist + new, key=lambda h: h.get("at", 0))
+        review.HISTORY.parent.mkdir(parents=True, exist_ok=True)
+        review.HISTORY.write_text(json.dumps(hist, indent=2))
+        log.info("added %d post(s) missing from the history: %s", len(new), [p.get("title") for p in new])
+
+
 def refresh(seed: list[str] | None = None) -> None:
     """Write the newest view counts onto the upload history (kept between runs)."""
     hist = review._history()
