@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import statistics
 import subprocess
 import time
@@ -156,7 +157,7 @@ def channel_buckets(min_clips: int = 3, min_age_h: float = 6, max_age_d: float =
     return out
 
 
-def lessons(n: int = 6, max_age_d: float = 21) -> str:
+def lessons(n: int = 6, max_age_d: float = 45) -> str:
     """The channel's own best and weakest recent Shorts as text for the clip writer ('' when too little is known)."""
     rows = [(int(h["views"]), str(h.get("channel", "")), str(h.get("title", ""))) for h in review._history()
             if h.get("views") is not None and h.get("title") and h.get("views_at", 0) - h.get("at", 0) >= 6 * 3600
@@ -172,6 +173,30 @@ def lessons(n: int = 6, max_age_d: float = 21) -> str:
     return ("Best: " + "; ".join(f'"{t}" ({c}, {v:,} views)' for v, c, t in best)
             + (". Weakest: " + "; ".join(f'"{t}" ({c}, {v:,} views)' for v, c, t in worst) if worst else "")
             + f". A typical Short here gets {int(typical):,} views.")
+
+
+_STOP = set("a an the his her he she they is are was to of in on for at by with and or but as it its this that "
+             "from into over up out off gets get got after before about when who what how why can't cant not no "
+             "most best worst ever just very".split())
+
+
+def winner_words(max_age_d: float = 45, min_rows: int = 12) -> set[str]:
+    """Words that keep showing up in the titles of this channel's top Shorts (top quarter by views) and rarely
+    in the rest - e.g. a streamer's friend's name or a kind of moment. Clips whose title has them are posted first."""
+    rows = [(int(h["views"]), str(h.get("title", ""))) for h in review._history()
+            if h.get("views") is not None and h.get("title") and h.get("views_at", 0) - h.get("at", 0) >= 6 * 3600
+            and time.time() - h.get("at", 0) < max_age_d * 86400]
+    if len(rows) < min_rows:
+        return set()
+    rows.sort(reverse=True)
+    cut = max(3, len(rows) // 4)
+    def words(t: str) -> set[str]:
+        return {w for w in re.findall(r"[a-z0-9']+", t.lower()) if len(w) > 2 and w not in _STOP}
+    top, rest = {}, {}
+    for i, (_v, t) in enumerate(rows):
+        for w in words(t):
+            (top if i < cut else rest)[w] = (top if i < cut else rest).get(w, 0) + 1
+    return {w for w, k in top.items() if k >= 2 and k / cut > 2 * rest.get(w, 0) / max(1, len(rows) - cut)}
 
 
 def report(cfg: dict) -> list[dict]:

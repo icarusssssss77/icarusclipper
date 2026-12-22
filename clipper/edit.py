@@ -20,6 +20,28 @@ def credit_png(text: str, cfg: dict, out: Path) -> Path:
     return out
 
 
+def subscribe_png(cfg: dict, out: Path) -> Path:
+    """Red YouTube-style 'SUBSCRIBE' button with a white play mark, shown near the end of the clip."""
+    W = cfg["edit"]["width"]
+    font = ImageFont.truetype(cfg["captions"]["font_path"], 56)
+    text = "SUBSCRIBE"
+    probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    tw = probe.textlength(text, font=font)
+    asc, desc = font.getmetrics()
+    tri, gap, pad_x, pad_y = 40, 22, 40, 18
+    bw, bh = int(tri + gap + tw + 2 * pad_x), asc + desc + 2 * pad_y
+    img = Image.new("RGBA", (W, bh + 12), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x0 = (W - bw) // 2
+    d.rounded_rectangle([x0 + 4, 8, x0 + bw + 4, bh + 8], radius=bh // 2, fill=(0, 0, 0, 140))   # soft shadow
+    d.rounded_rectangle([x0, 0, x0 + bw, bh], radius=bh // 2, fill="#FF0000", outline="#FFFFFF", width=4)
+    tx, cy = x0 + pad_x, bh // 2
+    d.polygon([(tx, cy - tri // 2), (tx, cy + tri // 2), (tx + tri, cy)], fill="#FFFFFF")
+    d.text((tx + tri + gap, pad_y - 2), text, font=font, fill="#FFFFFF")
+    img.save(out)
+    return out
+
+
 def hook_png(text: str, cfg: dict, out: Path) -> Path:
     h, c = cfg["hook"], cfg["captions"]
     W = cfg["edit"]["width"]
@@ -110,7 +132,7 @@ def thumbnail(src: Path, t: float, cfg: dict, facecam, text: str, out: Path, raw
 
 def render(src: Path, start: float, duration: float, out: Path, cfg: dict,
            captions: tuple[Path, int, int] | None, hook: Path | None, facecam=None,
-           credit: Path | None = None) -> Path:
+           credit: Path | None = None, subscribe: Path | None = None) -> Path:
     graph, hook_y = _layout(cfg, facecam)
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
            "-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", str(src)]
@@ -126,6 +148,13 @@ def render(src: Path, start: float, duration: float, out: Path, cfg: dict,
         cmd += ["-loop", "1", "-i", str(credit)]
         graph += f";[{idx}:v]format=rgba[cr];[{last}][cr]overlay=0:{cfg['edit']['height'] - 260}:shortest=1[vr]"
         last, idx = "vr", idx + 1
+    if subscribe:   # last few seconds: just under the hook banner, where nothing else is drawn
+        secs = cfg["hook"].get("subscribe_seconds", 4)
+        sy = hook_y + (Image.open(hook).height // 2 + 24 if hook else 0)
+        cmd += ["-loop", "1", "-i", str(subscribe)]
+        graph += (f";[{idx}:v]format=rgba[sb];[{last}][sb]overlay=0:{sy}:shortest=1"
+                  f":enable='gte(t,{max(0.0, duration - secs):.2f})'[vs]")
+        last, idx = "vs", idx + 1
     if captions:
         listing, _band_h, y = captions
         cmd += ["-f", "concat", "-safe", "0", "-i", str(listing)]

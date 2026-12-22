@@ -48,9 +48,10 @@ def render_clip(src: Path, clip: dict, cfg: dict, channel: str, source: str, top
     if credit:
         link = source.split(" ")[0].removeprefix("live:")
         clip["caption"] = f"{clip['caption']}\n🎥 Credit: @{channel}" + (f" {link}" if "://" in link else "")
+    sub = edit.subscribe_png(cfg, d / "hooksub.png") if cfg["hook"].get("subscribe_seconds", 0) else None
     for i, h in enumerate(clip["hooks"], 1):
         png = edit.hook_png(h["text"], cfg, d / f"hook{i}.png")
-        edit.render(src, clip["start"], dur, d / f"v{i}.mp4", cfg, cap, png, cam, credit)
+        edit.render(src, clip["start"], dur, d / f"v{i}.mp4", cfg, cap, png, cam, credit, sub)
     shutil.rmtree(d / "captions", ignore_errors=True)
     for p in d.glob("hook*.png"):
         p.unlink()

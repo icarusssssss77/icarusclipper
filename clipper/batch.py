@@ -242,6 +242,9 @@ def run(cfg: dict) -> None:
         stats.refresh(cfg.get("stats", {}).get("extra_videos", []))
         review.PERFORMANCE = stats.channel_buckets()
         review.KIND_PERFORMANCE = {k: v for k, v in stats.channel_buckets(key="kind").items() if k}
+        review.WINNER_WORDS = stats.winner_words()
+        if review.WINNER_WORDS:
+            log.info("title words of the top Shorts (posted first): %s", sorted(review.WINNER_WORDS))
         if review.KIND_PERFORMANCE:
             log.info("views so far by kind of clip: %s", review.KIND_PERFORMANCE)
         if review.PERFORMANCE:

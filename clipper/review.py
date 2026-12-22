@@ -141,7 +141,8 @@ def _themes_line(cfg: dict) -> str:
     if not themes:
         return 'Set "theme": false.'
     return ('Set "theme": true if the clip is mainly about one of the channel\'s priority themes ('
-            + ", ".join(themes) + "): flirting or rizzing someone, a date, a love or romance scene, a couple "
+            + ", ".join(themes) + "): the streamer trying, testing, reacting to or explaining an AI tool, robot or "
+            "AI-made video in a way a viewer learns something or is amazed, flirting or rizzing someone, a date, a love or romance scene, a couple "
             "moment, relationship or therapy-style talk, or the streamer reacting to an attractive character, "
             "a bikini / beach / club scene. Otherwise false. If you write a new_title for such a clip keep it "
             "clean and playful: no explicit sexual words or body-part words.")
@@ -247,6 +248,7 @@ def auto_review(clip_id: str, cfg: dict, src: Path | None = None) -> dict:
 
 PERFORMANCE: dict[str, int] = {}   # streamer -> 0/1/2 from real view counts (stats.channel_buckets), set by batch
 KIND_PERFORMANCE: dict[str, int] = {}   # kind of clip (reaction, music_reaction, ...) -> 0/1/2, same source
+WINNER_WORDS: set[str] = set()   # filled by batch.run from stats.winner_words()
 
 
 def _rank(m: dict, cfg: dict, variety_due: bool = False):
@@ -257,6 +259,8 @@ def _rank(m: dict, cfg: dict, variety_due: bool = False):
     on_theme = bool(cfg["auto"].get("themes")) and m.get("theme") is True
     ch = str(m.get("channel", "")).lower()
     perf = PERFORMANCE.get(ch, 1) + KIND_PERFORMANCE.get(str(m.get("kind", "")).lower(), 1)
+    title_words = set(re.findall(r"[a-z0-9']+", str(m.get("title", "")).lower()))
+    perf += min(2, len(title_words & WINNER_WORDS))   # looks like the channel's top Shorts
     return ((m.get("tier") == "backup") != variety_due, not on_theme, -perf,
             ch not in top, -(m.get("ai_review") or {}).get("score", 0), -m["created"])
 
