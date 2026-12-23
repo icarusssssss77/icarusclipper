@@ -141,8 +141,9 @@ def _themes_line(cfg: dict) -> str:
     if not themes:
         return 'Set "theme": false.'
     return ('Set "theme": true if the clip is mainly about one of the channel\'s priority themes ('
-            + ", ".join(themes) + "): the streamer trying, testing, reacting to or explaining an AI tool, robot or "
-            "AI-made video in a way a viewer learns something or is amazed, money talk (making money, money hacks, side hustles, salaries, deals, investing, "
+            + ", ".join(themes) + "): the streamer trying, testing, reacting to or explaining an AI tool, robot or AI-made video, "
+            "or a new movie trailer (Dune, Avengers, Marvel...), "
+            "in a way a viewer learns something or is amazed, money talk (making money, money hacks, side hustles, salaries, deals, investing, "
             "crypto or stocks, big purchases), fashion and beauty (outfits, glow-ups, makeup, skincare, cosmetics, beauty standards, designer clothes), a famous or good-looking "
             "woman (a woman streamer's moment, a celebrity on stream, or a streamer reacting to one), flirting or rizzing someone, a date, a love or romance scene, a couple "
             "moment, relationship or therapy-style talk, or the streamer reacting to an attractive character, "

@@ -26,20 +26,21 @@ PALETTES = {   # (top colour, bottom colour, accent) per topic family
     "money": ("#0B3D2E", "#02140F", "#3DFF9A"),
     "ai": ("#1B1446", "#05030F", "#7CC4FF"),
     "beauty": ("#4A0F2E", "#12030B", "#FF7AC3"),
+    "movies": ("#3A2508", "#0D0802", "#FFB347"),
     "default": ("#1E1E1E", "#050505", "#FFE600"),
 }
 
 SYSTEM = """You write scripts for faceless YouTube Shorts (25-45 seconds when read aloud) for a channel about
-money, AI and beauty/fashion. The viewer must learn something real or be surprised in every line.
+money, AI, beauty/fashion and new movies. The viewer must learn something real or be surprised in every line.
 Rules:
 - Line 1 is the hook: a bold, curiosity-gap sentence that makes people stay ("Banks hope you never learn these 3 tricks").
 - Then 5-8 short lines (max 14 words each), one idea per line, concrete and specific (numbers, names, examples).
 - Last line: a short call to follow for more on the topic.
 - Only well-known, verifiable facts. Money: general tips only, never promise returns, never name a stock or coin to buy,
-  no "get rich quick". AI: real tools that exist. Beauty/fashion: respectful, no body shaming, nothing sexual.
+  no "get rich quick". AI: real tools that exist. Movies: real, verifiable facts (cast, behind-the-scenes, box office, easter eggs, confirmed release dates); clearly say "theory" for theories; no leaked plots. Beauty/fashion: respectful, no body shaming, nothing sexual.
 - Plain spoken English, no emojis, no hashtags inside lines, no stage directions.
 Answer in JSON: {"title": str (max 70 chars, punchy, no clickbait lies), "banner": str (max 5 words, shown on screen
-the whole time), "lines": [str], "family": "money" | "ai" | "beauty", "hashtags": [3-5 single words],
+the whole time), "lines": [str], "family": "money" | "ai" | "beauty" | "movies", "hashtags": [3-5 single words],
 "description": str (1-2 sentences)}"""
 
 
