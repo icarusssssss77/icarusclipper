@@ -199,7 +199,7 @@ windows_per_video = 3         # then the video counts as used
 
 [originals]                   # original faceless Shorts: AI-written script + AI voice + text slides (own content, monetizable)
 enabled = true
-per_day = 2                   # two a day: money/AI/beauty topics alternate with movie topics; the view counts decide
+per_day = 1                   # back to 1 (Dec 23): the first two got 1 and 4 views; 3rd data point decides
 channel_label = "originals"
 voices = ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural", "en-US-BrianMultilingualNeural", "en-US-EmmaMultilingualNeural"]
 topics = [               # taken in turn; movie topics alternate with the rest
