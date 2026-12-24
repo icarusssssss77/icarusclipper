@@ -159,7 +159,7 @@ def make_one(cfg: dict, topic: str, avoid: list[str], tts=None) -> dict | None:
         "variant": 1, "title": script["title"][:100],
         "caption": str(script.get("description", "")).strip(), "hashtags": tags or ["shorts"],
         "transcript": " ".join(lines), "posts": {}, "topic": "any", "tier": "backup", "kind": "original",
-        "theme": True, "ai_review": {"score": 8, "summary": "original script: " + topic},
+        "theme": False, "ai_review": {"score": 8, "summary": "original script: " + topic},
     }
     review.save(meta)
     log.info("original Short queued %s: '%s' (%d lines, voice %s)", clip_id, meta["title"], len(lines), voice)

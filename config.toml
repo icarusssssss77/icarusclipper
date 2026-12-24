@@ -202,32 +202,19 @@ enabled = true
 per_day = 1                   # back to 1 (Dec 23): the first two got 1 and 4 views; 3rd data point decides
 channel_label = "originals"
 voices = ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural", "en-US-BrianMultilingualNeural", "en-US-EmmaMultilingualNeural"]
-topics = [               # taken in turn; movie topics alternate with the rest
-  "money hacks most people don't know",
+topics = [               # movies only (Dec 24): the movie Short got 182 views, money/beauty ones 0-3
   "Dune Part Three: surprising facts about the cast and the making of the Dune movies",
-  "AI tools that feel illegal to know",
   "Avengers Doomsday: facts and easter eggs fans missed",
-  "beauty standards in different countries",
   "behind-the-scenes secrets of the biggest movie this month",
-  "how rich people think about money differently",
   "actors who were almost cast in famous roles",
-  "fashion rules that instantly make you look expensive",
   "Marvel movie theories that might come true",
-  "surprising facts about famous women",
   "box office records new movies just broke",
-  "side hustles you can start with AI",
   "how the Dune movies made their sandworms and desert scenes",
-  "money mistakes people make in their 20s",
   "upcoming movies everyone will be talking about next year",
-  "skincare and cosmetics myths vs facts",
   "Avengers Secret Wars: what we know so far",
-  "AI news this month explained simply",
   "movie mistakes nobody noticed in famous blockbusters",
-  "surprising facts about Morocco most people don't know",
   "Spider-Man movie facts most fans never noticed",
-  "Moroccan culture and traditions foreigners find shocking",
   "famous movie scenes that were completely improvised",
-  "how much things really cost in Morocco",
   "The Odyssey by Christopher Nolan: facts about the cast and filming",
 ]
 
