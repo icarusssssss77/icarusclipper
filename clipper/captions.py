@@ -54,6 +54,8 @@ def transcribe(wav: Path, model_name: str, vocab: str = "") -> list[dict]:
         audio = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768
     if len(audio) < 1600:
         return []
+    if TRANSLATE:   # ".en" models only know English: translating needs the multilingual one
+        model_name = model_name.removesuffix(".en")
     segments, _ = _model(model_name).transcribe(
         audio, word_timestamps=True, vad_filter=True, language=None if TRANSLATE else "en",
         task="translate" if TRANSLATE else "transcribe", initial_prompt=None if TRANSLATE else (vocab or None),
