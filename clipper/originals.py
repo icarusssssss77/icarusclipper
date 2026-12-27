@@ -107,7 +107,7 @@ def _seconds(p: Path) -> float:
 
 def make_one(cfg: dict, topic: str, avoid: list[str], tts=None) -> dict | None:
     o = cfg["originals"]
-    script = llm.ask_json(cfg, SYSTEM, f"Topic for this Short: {topic}\nDo NOT repeat these earlier titles: "
+    script = llm.ask_json(cfg, SYSTEM, f"Today is {time.strftime('%B %d, %Y')}: only say what is still true today, never call past years upcoming.\nTopic for this Short: {topic}\nDo NOT repeat these earlier titles: "
                           + "; ".join(avoid[-30:]))
     if not script or not script.get("lines") or not script.get("title"):
         log.warning("originals: no script for '%s'", topic)
