@@ -11,15 +11,21 @@ channels = [
   "caseoh_",
   "jynxzi",
   "lacy",                     # own clipping program (Discord)
+  # Dec 29: women streamers moved up (Pokimane 1,540 and Emiru 1,181 views; user wants more attractive women)
+  "pokimane",
+  "emiru",
+  "valkyrae",
+  "amouranth",
+  "extraemily",
+  "fanfan",
+  "qtcinderella",
+  "alinity",
+  "kkatamina",
   "kick.com/ilyaselmaliki",   # Morocco's biggest streamer (Darija, translated to English captions)
   "moistcr1tikal",
-  # Dec 22 themes, high in the list so runs reach them: AI / money explainers, fashion, women streamers
+  # Dec 22 themes: AI / money explainers
   "atrioc",
-  "emiru",
   "theprimeagen",
-  "valkyrae",
-  "extraemily",
-  "pokimane",
   "piratesoftware",
   "tarik",
   "sakurashymko",
@@ -145,7 +151,7 @@ only_gta = true               # only record channels whose game/title says GTA
 posts_per_run = 1             # per platform per run: 13 hourly runs x 1 = 13 Shorts/day
 skip_hours_after_dud = 3      # a channel whose clips were all junk (AI score 3 or less) is skipped this long
 translate_channels = ["ilyaselmaliki"]   # speech in Darija/Arabic/French: Whisper translates it to English captions
-any_game_channels = ["ilyaselmaliki", "kaicenat", "ishowspeed", "lacy", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi", "zackrawrr", "agent00", "xqc", "theburntpeanut", "dukedennis", "plaqueboymax", "ddg", "thesketchreal", "fanum", "stableronaldo", "jasontheween", "emiru", "tarik", "sakurashymko", "theprimeagen", "atrioc", "piratesoftware", "valkyrae", "pokimane", "extraemily"]   # recorded even when not on GTA: only viral non-GTA moments
+any_game_channels = ["ilyaselmaliki", "kaicenat", "ishowspeed", "lacy", "moistcr1tikal", "jerma985", "caseoh_", "jynxzi", "zackrawrr", "agent00", "xqc", "theburntpeanut", "dukedennis", "plaqueboymax", "ddg", "thesketchreal", "fanum", "stableronaldo", "jasontheween", "emiru", "tarik", "sakurashymko", "theprimeagen", "atrioc", "piratesoftware", "valkyrae", "pokimane", "extraemily", "amouranth", "fanfan", "qtcinderella", "alinity", "kkatamina"]   # recorded even when not on GTA: only viral non-GTA moments
                               # (music reactions, culture, big reactions) are kept, as variety clips
 
 backfill_channels = ["caseoh_", "lacy", "jynxzi"]   # when nothing is waiting to post and they are offline:
@@ -160,7 +166,7 @@ gameplay_only = true          # gameplay is the main content; clips without the 
 backup_when_no_gameplay = true  # ...unless they're clearly about GTA 6 ("variety" clips: music reactions,
 backup_min_score = 8          #    cultural references, viral talk). Variety clips need this AI score.
 variety_every = 2             # every 3rd post may be a variety clip when one is ready (0 = only when no gameplay)
-proven_channels = ["caseoh_", "lacy", "jynxzi", "moistcr1tikal", "kaicenat", "agent00", "ddg", "zackrawrr"]   # their variety Shorts get ~1,000 views: score 7 is enough
+proven_channels = ["caseoh_", "lacy", "jynxzi", "moistcr1tikal", "kaicenat", "agent00", "ddg", "zackrawrr", "pokimane", "emiru"]   # their variety Shorts get ~1,000 views: score 7 is enough
 other_games_as_variety = true   # a strong moment in another game is re-checked as a non-GTA variety clip (own title, no GTA tags)
 themes = ["AI and tech: streamers trying, reacting to or explaining AI tools, robots and AI videos (learn-something or mind-blown moments)",
           "money and finance: making money, money hacks and side hustles, salaries, business deals, investing, stocks and crypto talk, expensive purchases, money advice",
@@ -176,7 +182,7 @@ themes_in_writer = false      # the writer only reads the transcript and kept in
 weak_channels = ["tarik", "clix", "asianjeff", "yourragegaming", "maximilian_dood", "tfue", "jerma985", "shroud", "summit1g"]   # their Shorts keep underperforming: posted only when nothing else is ready
 learn_from_views = true       # the clip writer is shown the channel's best and weakest recent Shorts with their view counts
 experiment_every = 7          # about 10% of posts: one in 10 goes to a streamer not posted in the last 5 days (0 = off)
-priority_channels = ["kaicenat", "caseoh_", "jynxzi", "agent00", "moistcr1tikal", "lacy", "zackrawrr", "ddg"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
+priority_channels = ["kaicenat", "caseoh_", "jynxzi", "pokimane", "emiru", "agent00", "moistcr1tikal", "lacy", "zackrawrr", "ddg"]   # posted first: the streamers whose Shorts get the views here (Clix and AsianJeff were first as campaign streamers, but their Shorts underperform)
 max_age_hours = 48            # approved clips older than this are not posted (last night's clips can fill the next afternoon)
 
 [videos]                      # besides streams: one long YouTube video per run, cut around its MOST REPLAYED part
@@ -198,7 +204,7 @@ window_minutes = 12           # part downloaded and clipped per run
 windows_per_video = 3         # then the video counts as used
 
 [originals]                   # original faceless Shorts: AI-written script + AI voice + text slides (own content, monetizable)
-enabled = true
+enabled = false               # off Dec 29 (user): 3-221 views vs ~1,000 for streamer clips
 per_day = 1                   # back to 1 (Dec 23): the first two got 1 and 4 views; 3rd data point decides
 channel_label = "originals"
 voices = ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural", "en-US-BrianMultilingualNeural", "en-US-EmmaMultilingualNeural"]
